@@ -1,3 +1,4 @@
+
 name: Build OneUI Style Launcher APK
 
 on:
@@ -23,6 +24,10 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses || true
+
       - name: Install Android SDK packages
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
@@ -34,12 +39,14 @@ jobs:
       - name: Locate project folder
         run: |
           PROJECT_DIR=$(find extracted -name settings.gradle -printf '%h\n' | head -n 1)
+
           if [ -z "$PROJECT_DIR" ]; then
             echo "ERROR: settings.gradle not found in ZIP"
             exit 1
           fi
+
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Found project at: $PROJECT_DIR"
+          echo "Project found: $PROJECT_DIR"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -51,7 +58,7 @@ jobs:
           cd "$PROJECT_DIR"
           gradle assembleDebug
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: OneUIStyleLauncher-APK
